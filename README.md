@@ -47,28 +47,28 @@ The pipeline performs all preprocessing, quality control, principal component an
 # Pipeline overview
 
 ```
-Input genotype (PLINK)
-          │
-          ▼
- Sample matching
-          │
-          ▼
-    Quality control
-          │
-          ▼
-         PCA
-          │
-          ▼
- Chromosome scans
- (Additive + Polynomial)
-          │
-          ▼
- Merge results
-          │
-          ▼
- Manhattan plots
- QQ plots
- Summary statistics
+Input genotype (PLINK)/Phenotype (text)
+                    │
+                    ▼
+           Sample matching
+                    │
+                    ▼
+              Quality control
+                    │
+                    ▼
+                   PCA
+                    │
+                    ▼
+           Chromosome scans
+           (Additive + Polynomial)
+                    │
+                    ▼
+           Merge results
+                    │
+                    ▼
+           Manhattan plots
+           QQ plots
+           Summary statistics
 ```
 
 ---
