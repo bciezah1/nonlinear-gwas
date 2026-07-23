@@ -28,7 +28,7 @@ The pipeline performs all preprocessing, quality control, principal component an
 # Features
 
 - End-to-end GWAS pipeline
-- Supports quantitative and binary phenotypes
+- Supports quantitative phenotypes
 - Automatic sample matching
 - Genotype quality control
 - PCA computation
