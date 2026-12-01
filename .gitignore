@@ -216,3 +216,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local GWAS analysis outputs
+/toy_run*/
+/analysis/
+
+# Original tutorial data and simulation intermediates
+/toy_data/source/
+
+# Temporarily exclude individual-level tutorial data
+/toy_data/toy.geno.*
+/toy_data/toy.pheno.txt
