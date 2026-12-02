@@ -26,7 +26,7 @@ The pipeline integrates sample matching, genotype quality control, principal com
 - Polynomial (additive + quadratic) GWAS
 - Nested-model comparison
 - Estimation of explained phenotypic variance
-- Manhattan and QQ plots
+- Manhattan and QQ plots, additive-versus-nonlinear association plots, and PCA visualization
 - Combined summary statistics
 - Restart-safe execution
 - Chromosome-level parallelization
@@ -66,7 +66,7 @@ The additive GWAS tests the genotype coefficient in the additive model.
 
 The nonlinear GWAS tests the quadratic coefficient in the polynomial model, identifying deviations from additivity.
 
-The pipeline also compares the additive and polynomial models using a nested-model F-test and calculates the additional variance explained by the quadratic term:
+The pipeline also compares the additive and polynomial models using a nested-model F-test (equivalent to the quadratic-term t-test under the same ordinary least squares model assumptions) and calculates the additional variance explained by the quadratic term:
 
 $$
 \Delta R^2 = R^2_{\mathrm{polynomial}} - R^2_{\mathrm{additive}}
@@ -222,7 +222,7 @@ The pipeline consists of three main steps.
 
 Run the following commands from the repository directory, replacing the input paths and phenotype column names with those corresponding to your dataset.
 
-### Step 1 — Data preparation
+### Step 1 â€” Data preparation
 
 ```bash
 bash run_nonlinear_gwas.sh prepare \
@@ -246,7 +246,7 @@ This step performs:
 - GWAS quality control
 - Sample order verification
 
-### Step 2 — Association analysis
+### Step 2 â€” Association analysis
 
 Run a single chromosome:
 
@@ -268,7 +268,7 @@ done
 
 Each chromosome can also be processed independently, enabling parallel execution on HPC clusters.
 
-### Step 3 — Finalization
+### Step 3 â€” Finalization
 
 After completing the chromosome scans, execute:
 
@@ -303,14 +303,14 @@ bash run_nonlinear_gwas.sh help
 | PCA sample missingness filtering | Disabled |
 | LD pruning window (variants) | 200 |
 | LD pruning step (variants) | 50 |
-| LD pruning R² threshold | 0.2 |
+| LD pruning RÂ² threshold | 0.2 |
 | GWAS minimum MAF | 0.01 |
 | GWAS maximum variant missingness | 0.05 |
 | Minimum count per genotype group | 20 |
 | Genome-wide significance threshold | 5e-8 |
 | Suggestive significance threshold | 1e-5 |
 | Threads | 4 |
-| Chromosomes | 1–22 |
+| Chromosomes | 1â€“22 |
 
 The minimum genotype-group count requirement ensures that each of the three genotype groups has sufficient observations before fitting the polynomial model.
 
@@ -320,34 +320,38 @@ Missing genotypes are not imputed during association testing.
 
 ## Demonstration dataset
 
-The pipeline was evaluated using a subset of the European genotype dataset provided by the PRS Tutorial, which is based on the 1000 Genomes Project.
-
-The demonstration dataset contains:
+The pipeline was evaluated using a semi-synthetic dataset derived from the European genotype dataset provided by the [PRS Tutorial](https://choishingwan.github.io/PRS-Tutorial/), based on the 1000 Genomes Project.
 
 | Parameter | Value |
 |---|---:|
 | Genotyped individuals | 503 |
 | Individuals with phenotypes | 475 |
-| Genetic variants | 22,000 |
-| Variants per chromosome | 1,000 |
+| Genetic variants | 44,000 |
+| Variants per chromosome | 2,000 |
 | Autosomal chromosomes | 22 |
 | Simulated causal variants | 5 |
 
-Five artificial genetic effects were introduced into the tutorial height phenotype.
+Participant identifiers (FID and IID) were reassigned. Five predefined genetic effects were added to the original tutorial's simulated height phenotype to generate a quantitative outcome named `Simulated_trait`. Variants in strong linkage disequilibrium (LD; RÂ² â‰¥ 0.80 in the candidate selection) with the causal variants were deliberately retained to illustrate regional association signals. The underlying genotypes and genomic coordinates were not simulated.
 
-| Chromosome | SNP | Simulated genetic effect |
-|---:|---|---|
-| 2 | rs6729317 | Positive additive |
-| 6 | rs9385414 | Negative additive |
-| 10 | rs7099035 | U-shaped nonlinear |
-| 15 | rs11071720 | Inverted U-shaped nonlinear |
-| 20 | rs6047844 | Additive and nonlinear |
+### Simulation design
 
-The simulated causal variants and their effect sizes are documented in:
+For each causal variant, the added genetic signal was defined as
 
-```text
-toy_data/simulated_causal_snps.tsv
-```
+$$
+s(G) = a(G-1) + b(G-1)^2
+$$
+
+where $G$ is the counted effect-allele dosage. Each signal was mean-centered before being added to the baseline phenotype.
+
+| Chromosome | Causal SNP | Effect allele | Simulated genetic effect | $a$ | $b$ |
+|---:|---|---|---|---:|---:|
+| 2 | rs10490391 | C | Positive additive | 3 | 0 |
+| 6 | rs3130743 | A | Negative additive | -3 | 0 |
+| 10 | rs10761756 | T | U-shaped nonlinear | 0 | 6 |
+| 15 | rs1051730 | A | Inverted U-shaped nonlinear | 0 | -6 |
+| 20 | rs2255255 | C | Additive and nonlinear | 3 | 6 |
+
+The simulated causal variants and their effect sizes are documented in [toy_data/simulated_causal_snps.tsv](toy_data/simulated_causal_snps.tsv).
 
 ### Demonstration input files
 
@@ -364,9 +368,11 @@ Individual-level demonstration files are not currently distributed with this rep
 
 https://choishingwan.github.io/PRS-Tutorial/
 
-Once the demonstration input files are available locally, the analysis can be executed as follows.
+The original tutorial files are not identical to the expanded demonstration inputs. Exact reproduction requires the modified inputs described above; the original dataset alone is insufficient.
 
 ### Run the demonstration
+
+Once the expanded demonstration input files are available locally, place them at the paths above and run:
 
 ```bash
 bash run_nonlinear_gwas.sh prepare \
@@ -374,7 +380,7 @@ bash run_nonlinear_gwas.sh prepare \
     --pheno "$(pwd)/toy_data/toy.pheno.txt" \
     --fid-column FID \
     --iid-column IID \
-    --outcome Height_simulated \
+    --outcome Simulated_trait \
     --quantitative-covariates none \
     --categorical-covariates Sex \
     --outdir "$(pwd)/toy_run"
@@ -395,50 +401,77 @@ bash run_nonlinear_gwas.sh prepare \
 
 ### Demonstration results
 
-The pipeline successfully recovered all five simulated causal variants at the genome-wide significance threshold of 5e-8 across the two association tests.
+All five simulated causal variants were recovered under their intended association models at the genome-wide significance threshold of 5e-8. Both models were evaluated on the same 12,497 eligible SNPs, adjusting for sex and ten genetic principal components.
 
-| SNP | Additive P-value | Nonlinear P-value |
-|---|---:|---:|
-| rs6729317 | 1.01e-20 | 0.418 |
-| rs9385414 | 3.76e-15 | 0.932 |
-| rs7099035 | 1.03e-4 | 1.41e-24 |
-| rs11071720 | 7.86e-6 | 1.17e-31 |
-| rs6047844 | 1.98e-12 | 1.79e-24 |
+| Causal SNP | Additive P-value | Nonlinear P-value | Î”RÂ² |
+|---|---:|---:|---:|
+| rs10490391 | **9.90e-22** | 0.515 | 0.000726 |
+| rs3130743 | **2.99e-9** | 0.0688 | 0.006380 |
+| rs10761756 | 0.789 | **3.61e-28** | 0.222181 |
+| rs1051730 | 8.99e-4 | **1.18e-27** | 0.213282 |
+| rs2255255 | **1.03e-10** | **4.59e-34** | 0.241344 |
 
-The additive GWAS identified the two purely additive variants and the variant with mixed effects.
+Bold P-values indicate genome-wide significance. Î”RÂ² denotes the additional phenotypic variance explained by the quadratic term relative to the additive model.
 
-The nonlinear GWAS identified the two purely nonlinear variants and the variant with mixed effects.
-
-No additional genome-wide significant variants were observed in this demonstration.
-
-### Additive GWAS
+#### Additive GWAS
 
 ![Additive GWAS Manhattan plot](figures/additive_manhattan.png)
 
-### Nonlinear GWAS
+The additive model detected significant associations on chromosomes 2, 6, and 20, corresponding to the simulated additive and mixed-effect loci.
+
+#### Nonlinear GWAS
 
 ![Nonlinear GWAS Manhattan plot](figures/nonlinear_manhattan.png)
+
+The quadratic-term test detected significant associations on chromosomes 10, 15, and 20. Neither purely nonlinear causal variant reached genome-wide significance in the additive scan.
+
+| Chromosome | Additive significant SNPs | Nonlinear significant SNPs |
+|---:|---:|---:|
+| 2 | 11 | 0 |
+| 6 | 11 | 0 |
+| 10 | 0 | 11 |
+| 15 | 0 | 13 |
+| 20 | 8 | 8 |
+| **Total** | **30** | **32** |
+
+Significant associations were confined to the expected chromosomes. These counts include correlated variants and do not represent independent causal signals. Manhattan plot labels identify the most significant SNP per significant chromosome, which need not be the simulated causal SNP.
+
+### Model calibration
+
+<p align="center">
+  <img src="figures/additive_qqplot.png" alt="Additive GWAS QQ plot" width="49%">
+  <img src="figures/nonlinear_qqplot.png" alt="Nonlinear GWAS QQ plot" width="49%">
+</p>
+
+The genomic inflation factors were close to unity (1.012 for additive and 1.040 for nonlinear GWAS), suggesting limited overall inflation in this demonstration. The gray 95% pointwise null envelopes are reference bands based on independent uniform P-values; LD means they should not be interpreted as exact genome-wide confidence bands.
+
+### Nested-model comparison
+
+<p align="center">
+  <img src="figures/model_comparison_qqplot.png" alt="Nested-model comparison QQ plot" width="65%">
+</p>
+
+The nested-model F-test evaluates whether adding the quadratic genotype term improves model fit. For ordinary least squares models fitted to the same observations with one additional parameter, the F-statistic equals the squared t-statistic for that parameter. Consequently, the nonlinear and model-comparison QQ plots are expected to agree up to numerical precision.
 
 ### Execution summary
 
 | Parameter | Result |
 |---|---:|
 | Individuals analyzed | 475 |
-| Input variants | 22,000 |
-| Variants after GWAS QC | 21,755 |
-| Variants excluded by genotype-group count | 15,413 |
-| Successfully tested variants | 6,342 |
-| Failed statistical models | 0 |
+| Input variants | 44,000 |
+| Successfully tested variants | 12,497 |
 | Chromosomes completed | 22/22 |
 | Simulated causal variants recovered | 5/5 |
-| Additional genome-wide significant variants | 0 |
-| Additive genomic inflation factor | 0.976 |
-| Nonlinear genomic inflation factor | 1.005 |
-| Total execution time | Approximately 5 min 21 sec |
+| Additive significant SNPs | 30 |
+| Nonlinear significant SNPs | 32 |
+| Additive genomic inflation factor | 1.012 |
+| Nonlinear genomic inflation factor | 1.040 |
+| Chromosome scans (sequential) | 10 min 21 sec |
+| Finalization | 19 sec |
 
-Runtime was measured on a Linux HPC environment with sequential chromosome execution and the default thread configuration.
+Runtime was measured on a Linux HPC environment with sequential chromosome execution and the default thread configuration. The reported timings exclude data preparation.
 
-The demonstration is intended to verify software functionality and illustrate the complementary behavior of additive and nonlinear association tests. The simulated effects are deliberately strong and are not intended to represent realistic genetic effect sizes.
+The demonstration is intended to verify software functionality and illustrate the complementary behavior of additive and nonlinear association tests. The simulated effects are deliberately strong, and the selected LD proxies enrich the expected association regions. This example is not a comprehensive assessment of statistical power or type I error.
 
 ## Output files
 
@@ -464,7 +497,7 @@ sumstats/
 +-- combined_gwas.tsv.gz
 ```
 
-The combined summary statistics include variant information, allele frequencies, genotype counts, sample sizes, regression coefficients, standard errors, P-values, model R² values, and multiple-testing-adjusted P-values.
+The combined summary statistics include variant information, allele frequencies, genotype counts, sample sizes, regression coefficients, standard errors, P-values, model RÂ² values, and multiple-testing-adjusted P-values.
 
 Selected columns include:
 
@@ -486,10 +519,10 @@ Selected columns include:
 | beta_g2_poly | Polynomial-model quadratic coefficient |
 | p_g2_poly | Nonlinear association P-value |
 | p_model_compare | Nested-model comparison P-value |
-| r2_null | Null-model R² |
-| r2_linear | Additive-model R² |
-| r2_poly | Polynomial-model R² |
-| delta_r2 | Difference between polynomial and additive R² |
+| r2_null | Null-model RÂ² |
+| r2_linear | Additive-model RÂ² |
+| r2_poly | Polynomial-model RÂ² |
+| delta_r2 | Difference between polynomial and additive RÂ² |
 
 ### Plots
 
