@@ -193,28 +193,48 @@ bash run_nonlinear_gwas.sh prepare --help
 
 ### 8.1. Genetic data
 
-PLINK binary format:
+The pipeline requires genotype data in PLINK binary format. The demonstration dataset contains the following files:
 
 ```text
-geno.bed
-geno.bim
-geno.fam
+toy_data/toy.geno.bed
+toy_data/toy.geno.bim
+toy_data/toy.geno.fam
 ```
 
-Provide the common prefix `geno`, not an individual file.
+Example of `toy.geno.fam`:
+
+```text
+FAM0001 IND0001 0 0 1 -9
+FAM0002 IND0002 0 0 2 -9
+FAM0003 IND0003 0 0 2 -9
+FAM0004 IND0004 0 0 2 -9
+FAM0005 IND0005 0 0 1 -9
+```
+
+Provide the common prefix `toy_data/toy.geno` using the `--bfile` argument.
 
 ### 8.2. Phenotype file
 
-A tab-delimited text file with a header, sample identifiers, quantitative phenotype, and optional covariates.
+The phenotype file must be a tab-delimited text file containing sample identifiers, a quantitative phenotype, and optional covariates.
+
+Example of `toy_data/toy.pheno.txt`:
 
 ```text
-FID      IID      Height   Age   Sex
-FAM001   IND001   170.2    65    1
-FAM002   IND002   162.8    72    2
-FAM003   IND003   181.4    68    1
+FID	IID	Simulated_trait	Sex
+FAM0001	IND0001	166.26480034649438	1
+FAM0002	IND0002	171.38889020922636	2
+FAM0003	IND0003	168.66701151753537	2
+FAM0005	IND0005	175.98280804949837	1
 ```
 
-The identifiers must correspond to the PLINK `.fam` file. Unlike pipelines requiring identical input order, Nonlinear-GWAS automatically matches samples by FID and IID and verifies their order before association testing.
+For this demonstration:
+
+- `FID`: Family identifier.
+- `IID`: Individual identifier.
+- `Simulated_trait`: Quantitative phenotype.
+- `Sex`: Categorical covariate.
+
+Nonlinear-GWAS automatically matches samples by FID and IID and verifies their order before association testing. Users can specify their own phenotype and covariate column names.
 
 **Important:** This version uses ordinary least-squares regression for quantitative traits and hard-called genotypes. It does not model genetic relatedness or perform genotype imputation. Each SNP is analyzed using complete cases for that SNP.
 
