@@ -63,7 +63,6 @@ Install PLINK 1.9 separately and ensure that `plink` is available in your PATH.
 ```bash
 python --version
 plink --version
-bash run_nonlinear_gwas.sh version
 ```
 
 ---
