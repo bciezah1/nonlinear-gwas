@@ -272,23 +272,26 @@ The main output is `sumstats/combined_gwas.tsv.gz`.
 
 **Additive GWAS**
 
-![Additive Manhattan plot](figures/additive_manhattan.png)
+<img src="figures/additive_manhattan.png" width="100%" alt="Additive Manhattan plot">
 
 **Nonlinear GWAS**
 
-![Nonlinear Manhattan plot](figures/nonlinear_manhattan.png)
+<img src="figures/nonlinear_manhattan.png" width="100%" alt="Nonlinear Manhattan plot">
 
 ### 9.3. QQ plots
 
-![Additive QQ plot](figures/additive_qqplot.png)
-
-![Nonlinear QQ plot](figures/nonlinear_qqplot.png)
+<p align="center">
+  <img src="figures/additive_qqplot.png" width="48%" alt="Additive QQ plot">
+  <img src="figures/nonlinear_qqplot.png" width="48%" alt="Nonlinear QQ plot">
+</p>
 
 ### 9.4. Additive versus nonlinear association
 
 This plot compares the additive and quadratic association P-values for each tested SNP. At the genome-wide significance threshold of 5e-8, 22 SNPs are significant only in the additive model, 24 only for the quadratic term, and 8 in both tests. The remaining 12,443 SNPs are not genome-wide significant in either test.
 
-![Additive versus nonlinear association](figures/additive_vs_nonlinear.png)
+<p align="center">
+  <img src="figures/additive_vs_nonlinear.png" width="70%" alt="Additive versus nonlinear association">
+</p>
 
 ### 9.5. Demonstration results
 
