@@ -363,15 +363,17 @@ toy_data/toy.geno.fam
 toy_data/toy.pheno.txt
 ```
 
-Individual-level demonstration files are not currently distributed with this repository. The original tutorial dataset is available from:
+The demonstration dataset is publicly available on Zenodo:
 
-https://choishingwan.github.io/PRS-Tutorial/
+**Download:** https://doi.org/10.5281/zenodo.24759738
 
-The original tutorial files are not identical to the expanded demonstration inputs. Exact reproduction requires the modified inputs described above; the original dataset alone is insufficient.
+Follow the [download and extraction instructions](toy_data/README.md)
+to obtain the four required input files.
 
-### Run the demonstration
+The demonstration dataset is a modified version of the
+[PRS Tutorial target dataset](https://choishingwan.github.io/PRS-Tutorial/).
 
-Once the expanded demonstration input files are available locally, place them at the paths above and run:
+After downloading and extracting the demonstration dataset, run:
 
 ```bash
 bash run_nonlinear_gwas.sh prepare \
