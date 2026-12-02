@@ -1,6 +1,0 @@
-CHR	BP	SNP	Effect_allele	Effect_type	Beta_additive_centered	Beta_quadratic	N_geno0	N_geno1	N_geno2	Call_rate
-2	186658438	rs10490391	C	Positive additive	3	0	132	219	124	1.0
-6	29142064	rs3130743	A	Negative additive	-3	0	138	221	116	1.0
-10	65172328	rs10761756	T	U-shaped nonlinear	0	6	130	228	117	1.0
-15	78894339	rs1051730	A	Inverted U nonlinear	0	-6	190	219	66	1.0
-20	20032998	rs2255255	C	Additive and nonlinear	3	6	125	239	111	1.0

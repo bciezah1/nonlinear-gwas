@@ -351,7 +351,6 @@ where $G$ is the counted effect-allele dosage. Each signal was mean-centered bef
 | 15 | rs1051730 | A | Inverted U-shaped nonlinear | 0 | -6 |
 | 20 | rs2255255 | C | Additive and nonlinear | 3 | 6 |
 
-The simulated causal variants and their effect sizes are documented in [toy_data/simulated_causal_snps.tsv](toy_data/simulated_causal_snps.tsv).
 
 ### Demonstration input files
 
