@@ -201,15 +201,6 @@ toy_data/toy.geno.bim
 toy_data/toy.geno.fam
 ```
 
-Example of `toy.geno.fam`:
-
-```text
-FAM0001 IND0001 0 0 1 -9
-FAM0002 IND0002 0 0 2 -9
-FAM0003 IND0003 0 0 2 -9
-FAM0004 IND0004 0 0 2 -9
-FAM0005 IND0005 0 0 1 -9
-```
 
 Provide the common prefix `toy_data/toy.geno` using the `--bfile` argument.
 
@@ -220,11 +211,11 @@ The phenotype file must be a tab-delimited text file containing sample identifie
 Example of `toy_data/toy.pheno.txt`:
 
 ```text
-FID	IID	Simulated_trait	Sex
-FAM0001	IND0001	166.26480034649438	1
-FAM0002	IND0002	171.38889020922636	2
-FAM0003	IND0003	168.66701151753537	2
-FAM0005	IND0005	175.98280804949837	1
+FID     IID	    Simulated_trait	    Sex
+FAM0001	IND0001	    166.26480034649438	    1
+FAM0002	IND0002	    171.38889020922636	    2
+FAM0003	IND0003	    168.66701151753537	    2
+FAM0005	IND0005	    175.98280804949837	    1
 ```
 
 For this demonstration:
