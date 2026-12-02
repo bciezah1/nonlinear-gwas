@@ -284,7 +284,13 @@ The main output is `sumstats/combined_gwas.tsv.gz`.
 
 ![Nonlinear QQ plot](figures/nonlinear_qqplot.png)
 
-### 9.4. Demonstration results
+### 9.4. Additive versus nonlinear association
+
+This plot compares the additive and quadratic association P-values for each tested SNP. At the genome-wide significance threshold of 5e-8, 22 SNPs are significant only in the additive model, 24 only for the quadratic term, and 8 in both tests. The remaining 12,443 SNPs are not genome-wide significant in either test.
+
+![Additive versus nonlinear association](figures/additive_vs_nonlinear.png)
+
+### 9.5. Demonstration results
 
 The simulated phenotype contains five variants with introduced additive, nonlinear, or combined effects. All five were recovered under their intended models at the genome-wide significance threshold of 5e-8.
 
